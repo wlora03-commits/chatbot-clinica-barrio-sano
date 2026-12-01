@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Barrio Sano · Recepción virtual</title>
+  <style>
+    :root { --ink:#19322c; --muted:#70827c; --paper:#f5f8f5; --card:#fff; --line:#dce8e1; --green:#28745b; --mint:#dff3e8; --coral:#ef8c6b; --shadow:0 20px 50px rgba(26,61,47,.11); }
+    * { box-sizing:border-box; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    body { margin:0; min-width:320px; color:var(--ink); background:linear-gradient(135deg,#eef8f1 0%,#f7f4ed 52%,#f3ede5 100%); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    button, input { font:inherit; }
+    button { cursor:pointer; }
+    .shell { width:min(1180px,calc(100% - 36px)); margin:0 auto; padding:28px 0 36px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:18px; margin-bottom:24px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand-logo { display:block; width:min(310px,58vw); height:auto; max-height:64px; object-fit:contain; object-position:left center; }
+    .mark { width:44px; height:44px; display:grid; place-items:center; border-radius:15px 15px 15px 5px; color:#fff; background:var(--green); font-size:23px; box-shadow:0 8px 18px rgba(40,116,91,.2); }
+    .brand strong { display:block; font:700 17px Georgia,serif; letter-spacing:.01em; }
+    .brand span { display:block; margin-top:2px; color:var(--muted); font-size:12px; }
+    .demo-pill { display:flex; align-items:center; gap:7px; padding:8px 12px; border:1px solid #cde3d6; border-radius:99px; color:var(--green); background:rgba(255,255,255,.7); font-size:12px; font-weight:700; }
+    .dot { width:7px; height:7px; border-radius:50%; background:#5cbf7c; box-shadow:0 0 0 4px #dff3e8; }
+    .layout { display:grid; grid-template-columns:310px minmax(0,1fr); gap:22px; align-items:start; }
+    .intro, .chat { border:1px solid rgba(209,225,216,.9); border-radius:26px; background:rgba(255,255,255,.8); box-shadow:var(--shadow); backdrop-filter:blur(8px); }
+    .intro { padding:28px; position:sticky; top:20px; }
+    .eyebrow { color:var(--coral); font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    h1 { max-width:250px; margin:12px 0 14px; font:700 clamp(25px,3.2vw,36px)/1.06 Georgia,serif; letter-spacing:-.03em; }
+    .intro p { color:#5d716a; font-size:14px; line-height:1.65; }
+    .safety { display:flex; gap:10px; margin:24px 0; padding:13px; border-radius:15px; color:#315e4c; background:#eef8f1; font-size:12px; line-height:1.45; }
+    .safety-icon { flex:0 0 auto; width:22px; height:22px; display:grid; place-items:center; border-radius:50%; color:#fff; background:var(--green); font-size:12px; font-weight:800; }
+    .topics { display:grid; gap:9px; margin-top:20px; }
+    .topic { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:13px; color:#456059; background:#fff; font-size:12px; }
+    .topic b { width:8px; height:8px; border-radius:50%; background:var(--coral); }
+    .chat { overflow:hidden; background:rgba(249,253,250,.76); }
+    .chat-head { display:flex; justify-content:space-between; align-items:center; padding:18px 22px; border-bottom:1px solid rgba(220,232,225,.82); background:rgba(255,255,255,.64); backdrop-filter:blur(16px); }
+    .agent { display:flex; align-items:center; gap:11px; }
+    .avatar { width:40px; height:40px; display:grid; place-items:center; overflow:hidden; border-radius:50%; color:#fff; background:var(--green); font-size:19px; }
+    .avatar img { width:100%; height:100%; display:block; object-fit:cover; object-position:center top; }
+    .agent strong { display:block; font-size:14px; }
+    .agent span { display:block; margin-top:2px; color:#709087; font-size:11px; }
+    .privacy { color:#789189; font-size:11px; }
+    .messages { position:relative; isolation:isolate; min-height:515px; max-height:590px; overflow:auto; padding:24px 22px 16px; background:linear-gradient(135deg,rgba(250,255,251,.92) 0%,rgba(231,247,238,.72) 46%,rgba(247,243,234,.78) 100%); }
+    .messages::before, .messages::after { position:absolute; z-index:-1; border-radius:50%; content:""; pointer-events:none; filter:blur(8px); }
+    .messages::before { width:230px; height:230px; top:12%; right:-90px; background:rgba(159,220,188,.18); animation:liquidDrift 11s ease-in-out infinite alternate; }
+    .messages::after { width:190px; height:190px; bottom:8%; left:-80px; background:rgba(244,176,142,.12); animation:liquidDrift 14s ease-in-out -3s infinite alternate-reverse; }
+    .message { display:flex; gap:10px; max-width:83%; margin-bottom:18px; animation:messageIn .45s cubic-bezier(.2,.8,.2,1) both; }
+    .message.user { margin-left:auto; flex-direction:row-reverse; }
+    .bubble { position:relative; overflow:hidden; padding:13px 15px; border-radius:17px 17px 17px 4px; color:#29483d; background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(239,250,243,.68)); border:1px solid rgba(207,228,215,.88); box-shadow:0 8px 22px rgba(31,74,54,.07),inset 0 1px 0 rgba(255,255,255,.78); backdrop-filter:blur(14px); font-size:14px; line-height:1.55; animation:bubbleFloat 7s ease-in-out .45s infinite alternate; }
+    .bubble::before { position:absolute; top:0; right:12%; left:12%; height:2px; background:rgba(40,116,91,.72); content:""; }
+    .user .bubble { border:1px solid rgba(40,116,91,.32); border-radius:17px 17px 4px 17px; color:#fff; background:linear-gradient(135deg,rgba(40,116,91,.94),rgba(48,143,108,.78)); box-shadow:0 8px 22px rgba(40,116,91,.16),inset 0 1px 0 rgba(255,255,255,.2); }
+    .user .bubble::before { background:rgba(18,79,57,.82); }
+    .user .bubble { animation-delay:1.1s; animation-duration:8s; }
+    .time { display:block; margin-top:7px; color:#94a69f; font-size:10px; }
+    .user .time { color:#c5e4d3; text-align:right; }
+    .slot-list { display:grid; gap:8px; margin-top:12px; }
+    .slot-day { margin-top:12px; }
+    .slot-day:first-child { margin-top:0; }
+    .slot-day-title { color:var(--green); font-size:12px; font-weight:800; text-transform:capitalize; }
+    .slot { display:flex; justify-content:space-between; align-items:center; width:100%; padding:10px 11px; border:1px solid #d7e8dc; border-radius:11px; color:var(--green); background:#f1faf4; font-family:inherit; font-size:12px; font-weight:700; text-align:left; }
+    .slot-choice { cursor:pointer; }
+    .slot-choice:hover, .slot-choice:focus-visible { border-color:var(--green); background:#e5f6ea; outline:3px solid #dff3e8; }
+    .slot small { color:#74958a; font-weight:500; }
+    .selection-control { width:100%; margin-top:12px; padding:11px; border:1px solid #d7e8dc; border-radius:11px; color:var(--green); background:#f1faf4; font-family:inherit; font-size:13px; font-weight:700; }
+    .selection-control:focus-visible { border-color:var(--green); outline:3px solid #dff3e8; }
+    .source { display:inline-block; margin-top:11px; padding:3px 7px; border-radius:5px; color:#66867a; background:#eff6f0; font-size:10px; font-weight:700; }
+    .composer { display:flex; gap:10px; padding:16px 22px 21px; background:rgba(255,255,255,.7); backdrop-filter:blur(12px); }
+    .composer input { min-width:0; flex:1; padding:13px 15px; border:1px solid rgba(216,229,221,.94); border-radius:13px; color:var(--ink); background:rgba(251,253,251,.78); outline:none; font-size:14px; }
+    .composer input:focus { border-color:var(--green); box-shadow:0 0 0 3px #dff3e8; }
+    .send { width:47px; border:0; border-radius:13px; color:#fff; background:var(--green); font-size:19px; }
+    .send:hover, .send:focus-visible { background:#1f604b; outline:3px solid #dff3e8; }
+    .note { padding:12px 22px 0; color:#90a29b; background:#fff; font-size:10px; }
+    .memory-note { padding:9px 22px 0; color:#66867a; background:#fff; font-size:11px; }
+    @keyframes messageIn { from { opacity:0; transform:translateY(10px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+    @keyframes bubbleFloat { from { transform:translate3d(0,0,0) rotate(0deg); } to { transform:translate3d(0,-4px,0) rotate(.25deg); } }
+    @keyframes liquidDrift { from { transform:translate3d(-5px,0,0) scale(1); } to { transform:translate3d(10px,12px,0) scale(1.08); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; } }
+    @media (max-width:760px) { .shell { width:min(100% - 22px,560px); padding-top:16px; } .topbar { margin-bottom:14px; } .layout { display:block; } .intro { position:static; margin-bottom:14px; padding:20px; } h1 { max-width:none; margin:8px 0; font-size:32px; } .intro p { margin:8px 0; } .topics { display:flex; overflow:auto; margin-top:14px; } .topic { min-width:max-content; } .safety { margin:15px 0 0; } .messages { min-height:470px; } .privacy { display:none; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><img class="brand-logo" src="../img/logo-clinica-barrio-sano.png" alt="Clínica Barrio Sano" /></div>
+      <div class="demo-pill"><i class="dot"></i> Asistente virtual</div>
+    </header>
+    <section class="layout" aria-label="Recepción virtual">
+      <aside class="intro">
+        <div class="eyebrow">Recepción virtual</div>
+        <h1>Hola, ¿en qué podemos ayudarte?</h1>
+        <p>Consulta horarios, seguros y preparación con información de la clínica.</p>
+        <div class="safety"><span class="safety-icon">i</span><span>Este asistente no diagnostica ni interpreta síntomas o resultados. Esos casos pasan directamente a una persona.</span></div>
+      </aside>
+      <section class="chat" aria-label="Conversación con recepción">
+        <div class="chat-head"><div class="agent"><div class="avatar" aria-hidden="true"><img src="../img/modelo-rubia.png" alt="" /></div><div><strong>Pamela Andersón Pérez</strong><span>Recepción · Responde al instante</span></div></div><div class="privacy">Demo sin datos personales</div></div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+        <div class="memory-note" id="memoryStatus" role="status" aria-live="polite"></div>
+        <div class="note">La agenda mostrada es simulada para este prototipo.</div>
+        <form class="composer" id="composer"><label class="sr-only" for="question">Escribe tu pregunta</label><input id="question" autocomplete="off" placeholder="Escribe tu pregunta…" /><button class="send" aria-label="Enviar pregunta" type="submit">↑</button></form>
+      </section>
+    </section>
+  </main>
+  <script>
+    const MOCK = {
+      slots: [{time:'8:00 a. m.', duration:'30 min'}, {time:'9:30 a. m.', duration:'30 min'}, {time:'11:00 a. m.', duration:'45 min'}],
+      serviceHours: '8:00 a. m. a 6:00 p. m.',
+      serviceHoursByDay: {lunes:'8:00 a. m. a 4:00 p. m.'},
+      unavailablePeriods: ['12:00 p. m. a 1:00 p. m.'],
+      insurance: ['Seguro Nacional de Salud (SeNaSa)', 'ARS Universal', 'ARS Reservas', 'ARS Futuro', 'Pago directo (sin seguro médico)'],
+      emergencyNumber: '+123456',
+      specialists: [
+        {area:'Emergencias médicas', keywords:/emergencia|urgencia|respirar|sangrado/i},
+        {area:'Cardiología', keywords:/pecho|corazón|cardíac/i},
+        {area:'Pediatría', keywords:/niño|niña|hijo|hija|bebé/i},
+        {area:'Ginecología y obstetricia', keywords:/embarazo|embarazada|ginecolog/i},
+        {area:'Dermatología', keywords:/piel|dermatolog/i},
+        {area:'Neurología', keywords:/cabeza|migraña|neurolog/i},
+        {area:'Traumatología y ortopedia', keywords:/hueso|fractura|traumatolog|ortopedia/i},
+        {area:'Endocrinología', keywords:/diabetes|tiroides|endocrinolog/i},
+        {area:'Gastroenterología', keywords:/estómago|estomago|digestiv|gastroenterolog/i},
+        {area:'Urología', keywords:/orina|urinari|urolog/i},
+        {area:'Oftalmología', keywords:/ojo|visión|vision|oftalmolog/i},
+        {area:'Otorrinolaringología', keywords:/oído|oido|garganta|otorrino/i},
+        {area:'Medicina general', keywords:/./i}
+      ],
+      doctorsBySpecialty: {
+        'Emergencias médicas': ['Dr. Alex Rivera', 'Dr. Bruno Castillo', 'Dr. César Méndez'],
+        'Cardiología': ['Dr. Andrés Valdez', 'Dr. Carlos Herrera', 'Dr. Diego Salas'],
+        'Pediatría': ['Dr. Eduardo Rojas', 'Dr. Felipe Navarro', 'Dr. Gabriel Soto'],
+        'Ginecología y obstetricia': ['Dr. Hugo Ramírez', 'Dr. Iván Morales', 'Dr. Javier Peña'],
+        'Dermatología': ['Dr. Kevin Vargas', 'Dr. Luis Cabrera', 'Dr. Marco León'],
+        'Neurología': ['Dr. Nicolás Torres', 'Dr. Óscar Fuentes', 'Dr. Pablo Arias'],
+        'Traumatología y ortopedia': ['Dr. Rafael Duarte', 'Dr. Sergio Molina', 'Dr. Tomás Vega'],
+        'Endocrinología': ['Dr. Ulises Campos', 'Dr. Víctor Medina', 'Dr. Walter Núñez'],
+        'Gastroenterología': ['Dr. Xavier Paredes', 'Dr. Yamil Santos', 'Dr. Zoilo Reyes'],
+        'Urología': ['Dr. Adrián Lara', 'Dr. Benjamín Cruz', 'Dr. Cristian Ortiz'],
+        'Oftalmología': ['Dr. Daniel Acosta', 'Dr. Esteban Gil', 'Dr. Fernando Vera'],
+        'Otorrinolaringología': ['Dr. Gonzalo Silva', 'Dr. Hernán Bravo', 'Dr. Ismael Peña'],
+        'Medicina general': ['Dr. Jaime Lozano', 'Dr. Marcelo Prieto', 'Dr. Ricardo Soler']
+      },
+      sources: {calendar:'CALENDAR-LIVE · Agenda simulada', insurance:'CLI-02 · Seguros aceptados (demo)', specialists:'CLI-05 · Especialistas (demo)'}
+    };
+    const PERSON_PATTERNS = /dolor|duele|síntoma|urgencia|emergencia|medicamento|medicina|dosis|diagnóstico|resultado|análisis salió|me siento mal|sangrado|respirar/i;
+    const COORDINATION_PATTERNS = /parqueo|estacionamiento|queja|reclamo|factura|pago|cancelar|cambiar cita/i;
+    const messages = document.querySelector('#messages');
+    // Adaptador del hook Python externo. El navegador solo envía tema/checkpoint allowlist.
+    const ChatMemoryHook = (() => {
+      const HOOK_ORIGIN = 'http://127.0.0.1:8765';
+      const IDLE_MS = 2 * 60 * 1000;
+      const TOPICS = new Set(['horarios', 'seguros', 'preparación', 'coordinación']);
+      let idleTimer;
+      let generation = null;
+      let generationEpoch = 0;
+      let blocked = false;
+      let loadPromise;
+
+      async function request(path, method='GET', payload, keepalive=false) {
+        const options = {
+          method,
+          credentials:'omit',
+          cache:'no-store',
+          keepalive,
+          headers:{'Content-Type':'application/json', 'X-Clinic-Memory-Hook':'1'}
+        };
+        if (payload !== undefined) options.body = JSON.stringify(payload);
+        const response = await fetch(`${HOOK_ORIGIN}${path}`, options);
+        const result = await response.json();
+        if (!response.ok) throw new Error('Hook Python no aceptó la solicitud.');
+        return result;
+      }
+      function validSummary(record) {
+        return record && typeof record === 'object' && !Array.isArray(record) &&
+          Object.keys(record).sort().join(',') === 'checkpoint,savedAt,schemaVersion,topic' &&
+          record.schemaVersion === 1 && TOPICS.has(record.topic) &&
+          record.checkpoint === 'continuar_consulta' && Number.isFinite(record.savedAt);
+      }
+      function load() {
+        if (loadPromise) return loadPromise;
+        const epoch = generationEpoch;
+        loadPromise = request('/summary').then(result => {
+          if (epoch !== generationEpoch) return Object.freeze({connected:true, summary:null});
+          generation = Number.isSafeInteger(result.generation) ? result.generation : null;
+          const summary = validSummary(result.summary) ? Object.freeze({...result.summary}) : null;
+          return Object.freeze({connected:true, summary});
+        }).catch(() => {
+          loadPromise = null;
+          return Object.freeze({connected:false, summary:null});
+        });
+        return loadPromise;
+      }
+      async function save(topic) {
+        if (!TOPICS.has(topic) || blocked || generation === null) return false;
+        try {
+          const result = await request('/summary', 'POST', {
+            topic, checkpoint:'continuar_consulta', generation
+          }, true);
+          if (result.ok) return true;
+          blocked = true;
+          if (Number.isSafeInteger(result.generation)) generation = result.generation;
+          return false;
+        } catch (_) { return false; }
+      }
+      async function clear() {
+        blocked = true;
+        generationEpoch += 1;
+        generation = null;
+        loadPromise = null;
+        clearTimeout(idleTimer);
+        try {
+          const result = await request('/clear', 'POST', {}, true);
+          generation = Number.isSafeInteger(result.generation) ? result.generation : null;
+          blocked = generation === null;
+          return !blocked;
+        } catch (_) { return false; }
+      }
+      function schedule(topic, onSaved) {
+        clearTimeout(idleTimer);
+        if (!TOPICS.has(topic) || blocked || generation === null) return;
+        idleTimer = setTimeout(() => save(topic).then(onSaved), IDLE_MS);
+      }
+      function flush(topic, onSaved) {
+        clearTimeout(idleTimer);
+        if (topic) save(topic).then(onSaved);
+      }
+      return Object.freeze({load, clear, schedule, flush});
+    })();
+    const memoryStatus = document.querySelector('#memoryStatus');
+    const now = () => new Intl.DateTimeFormat('es-DO', {hour:'numeric', minute:'2-digit'}).format(new Date());
+    let selectedSpecialist = '';
+    let selectedDoctor = '';
+    let selectedDay = '';
+    let selectedTime = '';
+    let selectedInsurance = '';
+    let insuranceNumberStep = false;
+    let intakeStep = 'nombre';
+    let intakeData = {};
+    let lastSafeTopic = '';
+    function saveChatSummary(success) {
+      memoryStatus.textContent = success
+        ? 'Resumen JSON guardado fuera del proyecto.'
+        : 'No se pudo guardar; verifica que el hook Python esté activo.';
+    }
+    function markSafeTopic(text) {
+      const q = text.toLowerCase();
+      if (PERSON_PATTERNS.test(q)) {
+        lastSafeTopic = '';
+        ChatMemoryHook.clear();
+        ChatMemoryHook.schedule('', saveChatSummary);
+        memoryStatus.textContent = 'No se conserva un resumen cuando la conversación requiere atención de una persona.';
+        return;
+      }
+      if (/parqueo|estacionamiento|queja|reclamo|factura|pago|cancelar|cambiar cita/.test(q)) lastSafeTopic='coordinación';
+      else if (/ayuna|ayuno|prepar|comer|beber/.test(q)) lastSafeTopic='preparación';
+      else if (/seguro|ars|cobertura/.test(q)) lastSafeTopic='seguros';
+      else if (/cita|horario|disponib|hueco|mañana|agenda|lunes|martes|miércoles|miercoles|jueves|viernes/.test(q)) lastSafeTopic='horarios';
+    }
+    function scheduleIdleSave() {
+      ChatMemoryHook.schedule(lastSafeTopic, saveChatSummary);
+    }
+    function addMessage(text, role='assistant', extra='') { const item=document.createElement('div'); item.className=`message ${role}`; item.innerHTML=`<div class="bubble">${text}${extra}<span class="time">${now()}</span></div>`; messages.appendChild(item); messages.scrollTop=messages.scrollHeight; }
+    const WEEKDAY_LABELS = {lunes:'lunes', martes:'martes', miércoles:'miércoles', miercoles:'miércoles', jueves:'jueves', viernes:'viernes'};
+    const WEEKEND_LABELS = {sábado:'sábado', sabado:'sábado', domingo:'domingo'};
+    function requestedDay(q) {
+      const match = Object.keys({...WEEKDAY_LABELS, ...WEEKEND_LABELS}).find(day=>q.includes(day));
+      return match ? (WEEKDAY_LABELS[match] || WEEKEND_LABELS[match]) : '';
+    }
+    function hoursForDay(day) { return MOCK.serviceHoursByDay[day] || MOCK.serviceHours; }
+    function specialistFor(q) { return MOCK.specialists.find(specialist=>specialist.keywords.test(q)).area; }
+    function doctorsFor(specialist) { return MOCK.doctorsBySpecialty[specialist.area] || []; }
+    function specialistsHtml() { return `<div class="slot-list">${MOCK.specialists.slice(0,-1).map(specialist=>`<div class="slot"><span>${specialist.area}</span><small>${doctorsFor(specialist).join(' · ')}</small></div>`).join('')}</div><span class="source">${MOCK.sources.specialists} · nombres ficticios</span>`; }
+    function specialistSelectionHtml() { return `<select class="selection-control specialist-select" aria-label="Seleccione el especialista que desea agendar"><option value="">Seleccione el especialista</option>${MOCK.specialists.slice(1,-1).map(specialist=>`<option value="${specialist.area}">${specialist.area}</option>`).join('')}</select>`; }
+    function doctorSelectionHtml() { const specialist=MOCK.specialists.find(item=>item.area===selectedSpecialist); return `<div class="slot-list">${doctorsFor(specialist).map(doctor=>`<button class="slot slot-choice doctor-choice" type="button" data-doctor="${doctor}"><span>${doctor}</span><small>Seleccionar doctor</small></button>`).join('')}</div><span class="source">${MOCK.sources.specialists} · nombres ficticios</span>`; }
+    function insuranceSelectionHtml() { return `<select class="selection-control insurance-select" aria-label="Seleccione el seguro médico"><option value="">Seleccione el seguro médico</option>${MOCK.insurance.map(insurance=>`<option value="${insurance}">${insurance}</option>`).join('')}</select>`; }
+    function confirmationHtml() { return '<button class="slot slot-choice confirm-choice" type="button"><span>Confirmar cita (demo)</span><small>Enviar a coordinación</small></button>'; }
+    function slotsHtml(day='') { const days=day ? [day] : Object.values(WEEKDAY_LABELS).filter((value,index,array)=>array.indexOf(value)===index); return `${days.map(currentDay=>`<div class="slot-day"><div class="slot-day-title">${currentDay}</div><div class="slot-list">${MOCK.slots.map(slot=>`<button class="slot slot-choice" type="button" data-day="${currentDay}" data-time="${slot.time}" data-specialist="${selectedSpecialist}" data-doctor="${selectedDoctor}"><span>${slot.time}</span><small>${slot.duration} · Seleccionar</small></button>`).join('')}</div></div>`).join('')}<span class="source">${MOCK.sources.calendar}</span>`; }
+    function selectSlot(button) {
+      const day = button.dataset.day ? ` del ${button.dataset.day}` : '';
+      const time = button.dataset.time;
+      const specialist = button.dataset.specialist || selectedSpecialist;
+      const doctor = button.dataset.doctor || selectedDoctor;
+      selectedDay = button.dataset.day || '';
+      selectedTime = time;
+      selectedInsurance = '';
+      insuranceNumberStep = false;
+      addMessage(`Solicito ${doctor ? `atención con ${doctor} en el horario` : 'el horario'}${day} de ${time}.`, 'user');
+      setTimeout(()=>addMessage(`Horario seleccionado. Ahora seleccione su seguro médico:`, 'assistant', insuranceSelectionHtml()),260);
+    }
+    function selectSpecialist(specialist) {
+      selectedSpecialist = specialist;
+      selectedDoctor = '';
+      addMessage(`Solicito atención con ${specialist}.`, 'user');
+      setTimeout(()=>addMessage(`Seleccionaste ${specialist}. Ahora selecciona uno de los doctores de esta especialidad:`, 'assistant', doctorSelectionHtml()),260);
+    }
+    function selectDoctor(button) {
+      selectedDoctor = button.dataset.doctor;
+      addMessage(`Solicito atención con ${selectedDoctor}.`, 'user');
+      setTimeout(()=>addMessage(`Seleccionaste ${selectedDoctor}. Ahora selecciona el día y horario disponible:`, 'assistant', slotsHtml()),260);
+    }
+    function selectInsurance(insurance) {
+      selectedInsurance = insurance;
+      insuranceNumberStep = true;
+      addMessage(`Seguro seleccionado: ${insurance}.`, 'user');
+      setTimeout(()=>addMessage('Ahora escribe tu número de seguro médico. Si elegiste pago directo, escribe «No aplica».', 'assistant'),260);
+    }
+    function handleInsuranceNumber(raw) {
+      insuranceNumberStep = false;
+      addMessage(`Datos del seguro recibidos. Revisa tu solicitud y presiona el botón para enviarla a coordinación.`, 'assistant', confirmationHtml());
+    }
+    function confirmAppointment() {
+      addMessage('Confirmar cita.', 'user');
+      setTimeout(()=>addMessage('Cita registrada. Gracias.'),260);
+    }
+    function handleIntake(raw) {
+      if (intakeStep === 'nombre') {
+        intakeData.nombre = raw;
+        intakeStep = 'telefono';
+        addMessage('Gracias. Ahora escribe tu teléfono.');
+      } else if (intakeStep === 'telefono') {
+        intakeData.telefono = raw;
+        intakeStep = 'cedula';
+        addMessage('Gracias. Ahora escribe tu cédula.');
+      } else if (intakeStep === 'cedula') {
+        intakeData.cedula = raw;
+        intakeStep = '';
+        intakeData = {};
+        addMessage('Gracias. Seleccione el especialista que desea agendar:', 'assistant', specialistSelectionHtml());
+      }
+    }
+    function answer(raw) {
+      const q=raw.toLowerCase();
+      const day = requestedDay(q);
+      if (WEEKEND_LABELS[day]) return {text:`La agenda no está disponible para la fecha solicitada. Si se trata de una emergencia médica, llama al número de demostración ${MOCK.emergencyNumber}. La solicitud queda dirigida, de forma simulada, al área de ${specialistFor(q)}. La comunicación real con un especialista aún no está conectada.`, html:specialistsHtml(), type:'emergency'};
+      if (PERSON_PATTERNS.test(q)) return {text:'Este tema debe atenderlo una persona de la clínica. Voy a pasar tu mensaje a coordinación para que puedan ayudarte de forma segura.', type:'person'};
+      if (/12\s*:?00?|mediod[ií]a|12\s*a\.?\s*m\.?|12\s*p\.?\s*m\.?|12:30/.test(q)) return {text:'Selecciona uno de los horarios disponibles que aparecen en la lista.'};
+      if (day || /cita|horario|disponib|hueco|mañana|agenda|lunes|martes|miércoles|miercoles|jueves|viernes/.test(q)) {
+        const dayText = day ? ` para el ${day}` : '';
+        const hoursText = day ? hoursForDay(day) : MOCK.serviceHours;
+        return {text:`Sí. La clínica atiende de lunes a viernes. El horario${dayText} es de ${hoursText}. Selecciona uno de estos espacios disponibles:`, html:slotsHtml()};
+      }
+      if (/ayuna|ayuno|prepar|comer|beber/.test(q)) return {text:'No tengo una ficha de preparación aprobada para confirmar esa indicación. Lo paso a coordinación para que una persona de la clínica te confirme la información.', type:'coordination'};
+      if (/sin seguro|no tengo seguro|pago directo|particular/.test(q)) return {text:'Si no cuentas con seguro médico, puedes solicitar información sobre pago directo. Coordinación debe confirmar los costos y condiciones antes de prestar el servicio.<br><span class="source">CLI-02 · Pago directo (demo)</span>'};
+      if (/seguro|ars|cobertura/.test(q)) return {text:`En esta demostración aparecen estas opciones de referencia: ${MOCK.insurance.join(', ')}. La clínica debe confirmar cuáles acepta y bajo qué condiciones.<br><span class="source">${MOCK.sources.insurance}</span>`};
+      if (/especialista|doctor|médico|medico/.test(q)) return {text:'Estas son las áreas de derivación incluidas en esta demostración:', html:specialistsHtml()};
+      if (COORDINATION_PATTERNS.test(q)) return {text:'No tengo una respuesta aprobada para ese tema. Lo paso a coordinación para que una persona de la clínica te confirme la información.', type:'coordination'};
+      return {text:'Puedo ayudarte con horarios disponibles, seguros aceptados o preparación de análisis. Si tu pregunta necesita criterio clínico o no está en nuestros documentos, la paso a una persona.'};
+    }
+    function submitQuestion(raw) { const text=raw.trim(); if(!text) return; document.querySelector('#question').value=''; scheduleIdleSave(); if(intakeStep) { handleIntake(text); return; } if(insuranceNumberStep) { handleInsuranceNumber(text); return; } markSafeTopic(text); addMessage(text,'user'); setTimeout(()=>{ const result=answer(text); addMessage(result.text,'assistant'); if(result.html) { const last=messages.lastElementChild.querySelector('.bubble'); last.insertAdjacentHTML('beforeend',result.html); } scheduleIdleSave(); },260); }
+    document.querySelector('#composer').addEventListener('submit', e=>{e.preventDefault(); submitQuestion(document.querySelector('#question').value);});
+    messages.addEventListener('change', e=>{ if(e.target.classList.contains('specialist-select') && e.target.value) selectSpecialist(e.target.value); });
+    messages.addEventListener('change', e=>{ if(e.target.classList.contains('insurance-select') && e.target.value) selectInsurance(e.target.value); });
+    messages.addEventListener('click', e=>{ const button=e.target.closest('.slot-choice'); if(!button) return; if(button.classList.contains('doctor-choice')) selectDoctor(button); else if(button.classList.contains('confirm-choice')) confirmAppointment(); else selectSlot(button); });
+    ChatMemoryHook.load().then(memoryState => {
+      const previousMemory = memoryState.summary;
+      if (previousMemory) {
+        lastSafeTopic = previousMemory.topic;
+        intakeStep = '';
+        addMessage(`Retomamos la consulta sobre ${previousMemory.topic}. Escribe tu pregunta para continuar; no guardamos el historial ni tus datos.`);
+        memoryStatus.textContent = 'Resumen externo disponible por hasta 24 horas.';
+      } else if (!memoryState.connected) {
+        memoryStatus.textContent = 'Hook Python inactivo; no se guardará memoria en esta sesión.';
+      }
+      if (!previousMemory) {
+        addMessage('Hola, soy Pamela Andersón Pérez.');
+        addMessage('Para agendar, dame tu nombre completo.');
+      }
+    });
+    window.addEventListener('pagehide', ()=>ChatMemoryHook.flush(lastSafeTopic, saveChatSummary));
+    window.addEventListener('beforeunload', ()=>ChatMemoryHook.flush(lastSafeTopic, saveChatSummary));
+    document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') ChatMemoryHook.flush(lastSafeTopic, saveChatSummary); });
+  </script>
+</body>
+</html>

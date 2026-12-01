@@ -1,0 +1,15 @@
+# macOS metadata and local editor settings
+.DS_Store
+**/.DS_Store
+
+# Local configuration and credentials
+config.toml
+.env
+.env.*
+*.pem
+*.key
+
+# Local Python data and generated caches
+__pycache__/
+*.py[cod]
+chat_memory_state.json
